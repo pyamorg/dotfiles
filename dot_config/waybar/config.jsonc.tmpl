@@ -1,6 +1,10 @@
 // ~/.config/waybar/config.jsonc
 // Versión simplificada: bonita pero estable. Módulos individuales bien
 // separados (nada agrupado/apretado) para evitar clics equivocados.
+{{- /* Portátil = hay una batería del sistema (BAT0, BAT1, CMB0…). Se
+       comprueba en cada "chezmoi apply". No vale cualquier power_supply
+       de tipo Battery: ratones y mandos inalámbricos también aparecen. */}}
+{{- $laptop := or (glob "/sys/class/power_supply/BAT*") (glob "/sys/class/power_supply/CMB*") }}
 {
     "layer": "top",
     "position": "top",
@@ -27,8 +31,9 @@
         "custom/network",
         "bluetooth",
         "group/audio",
-        "pulseaudio#microphone",
-        "group/power"
+        "pulseaudio#microphone"{{ if $laptop }},
+        // Batería + slider de brillo: solo en portátiles.
+        "group/power"{{ end }}
     ],
 
     // Al pasar el ratón por el reloj se despliegan las acciones rápidas.

@@ -4,7 +4,12 @@
 # Se lanza desde el autostart de Hyprland.
 set -euo pipefail
 
-BAT=/sys/class/power_supply/CMB0
+# Primera batería del sistema (el nombre cambia según el fabricante: BAT0,
+# BAT1, CMB0…). En un sobremesa no hay ninguna y el script sale sin hacer nada.
+shopt -s nullglob
+bats=(/sys/class/power_supply/BAT* /sys/class/power_supply/CMB*)
+shopt -u nullglob
+BAT=${bats[0]:-}
 LOW=15      # % de batería a partir del cual se actúa
 CRITICAL=5  # % para el segundo aviso, más insistente
 DIM=20      # % de brillo al que se baja
@@ -15,7 +20,7 @@ brightness_pct() {
     echo $(($(brightnessctl get) * 100 / $(brightnessctl max)))
 }
 
-[[ -r $BAT/capacity ]] || exit 0
+[[ -n $BAT && -r $BAT/capacity ]] || exit 0
 
 while :; do
     cap=$(<"$BAT/capacity")
