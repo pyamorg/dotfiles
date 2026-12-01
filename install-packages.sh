@@ -52,13 +52,12 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
     git clone --depth=1 https://github.com/ohmyzsh/ohmyzsh.git "$HOME/.oh-my-zsh"
 fi
 
-echo "--> Instalando lockscreen Quickshell (qylock)..."
-if [ ! -d "$HOME/.local/share/quickshell-lockscreen" ]; then
-    tmpdir=$(mktemp -d)
-    git clone https://github.com/Darkkal44/qylock.git "$tmpdir/qylock"
-    (cd "$tmpdir/qylock" && chmod +x quickshell.sh && ./quickshell.sh)
-    rm -rf "$tmpdir"
+echo "--> Instalando qylock (lockscreen Quickshell + tema SDDM)..."
+QYLOCK_DIR="$HOME/.local/share/qylock"
+if [ ! -d "$QYLOCK_DIR" ]; then
+    git clone https://github.com/Darkkal44/qylock.git "$QYLOCK_DIR"
 fi
+(cd "$QYLOCK_DIR" && chmod +x quickshell.sh sddm.sh && ./quickshell.sh && ./sddm.sh)
 
 echo "--> Configurando auto-desbloqueo de gnome-keyring con SDDM..."
 if ! grep -q pam_gnome_keyring /etc/pam.d/sddm 2>/dev/null; then
